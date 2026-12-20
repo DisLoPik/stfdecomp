@@ -25,15 +25,40 @@ This repository will contain buildable code using GCC-esque tools to compile the
    - While the code is almost entirely still in assembly language, the way it is built will mostly remain the same as this repo evolves.
    - It's recommended to install CTOOLS 6.0 from this [archive.org mirror](https://archive.org/details/iq-80960-rxk-5-2). For Linux users, CTOOLS should be WINE compatible, but you can try prebuilds of [i960-elf-gcc-3.4.6](https://archive.org/details/i960-elf-gcc-3.4.6.tar) or [i960-coff-gcc-3.4.6](https://archive.org/details/i960-coff-gcc-3.4.6.tar). You can also attempt to build your own with instructions to get you started with binutils 2.16 I've provided [here](https://github.com/biggestsonicfan/stfdisasm/tree/master/GNU).
    - Ensure the `bin` folder of your GCC tools is in your path or edit the Makefile to point to the correct directories. (TODO: Create automake file which verifies GCC versions and assigns paths)
-   - Put `schamp.zip` (`MD5 4826E870E5652811DE149C2EC89E3A20`) and `sfight.zip` (`MD5 E801C222C174E45E091E361DE83503F0`) in the `rom` directory for asset extraction. (Currently used for DSP binaries but will be used for sound, texture, and model extraction sometime in the future)
+   - Put `schamp.zip` (`MD5 4826E870E5652811DE149C2EC89E3A20`) and `sfight.zip` (`MD5 E801C222C174E45E091E361DE83503F0`) in the `rom` directory for asset extraction. A merged `sfight.zip` that also has the files of `schamp.zip` works by itself. (Currently used for DSP binaries but will be used for sound, texture, and model extraction sometime in the future)
    - Further dependencies (`make`, `python`, `md5sum`) will vary by platform, but I highly recommend Windows users open the repo's folder with VSCode to recognize the `Makefile` to ensure the environment will be correct.
    - In a terminal window (PowerShell is recommended for Windows users), navigate to the repo and run `make`. The Makefile should produce a binary in the `bin` folder with presplit ROMs for use in emulators in the `split` folder.
    - #### TL;DR: Use CTOOLS, put the ROMs in the rom folder, and run the Makefile.
 
+## C version
+
+Besides the matching assembly above, scripts can turn the whole game into C. The separate repository SF-3DS-Port replaces the arcade board's hardware and builds that C code for the Nintendo 3DS, and for a PC for testing.
+
+**The C code is translated by scripts, not written by hand.** `scripts/recomp_*.py` read the assembly source and the ROM and write C that does the same step by step, with the function names and data symbols of this project. The port plays the whole game with it, but a function like `sf_warn_screen_show_check` still looks like translated assembly. Rewriting functions into readable C remains the goal of the decompilation, and can now be done one at a time with a running game to test against.
+
+| Program | Translated by |
+| --- | --- |
+| i960 main program (92,880 instructions) | `scripts/recomp_i960.py` → `src/c/code_*.c` |
+| SHARC geometry coprocessor | `scripts/recomp_sharc.py` → `src/c/copro_prog.c` |
+| 68000 sound program and effects microprogram | `scripts/recomp_sound.py` → `src/c/sound_prog.c` |
+
+`src/c` is made from the ROM, so it is not stored here and should not be passed on. Its headers for the processors (`i960_rt.h`, `copro.h`, `sound_rt.h`) are in `src/runtime` of SF-3DS-Port.
+
+All you need from the game is your own `sfight.zip` in the `rom` folder. Scripts are in `scripts`, downloaded tools go in `tools`:
+
+| Tool | Used for |
+| --- | --- |
+| GNU binutils 2.30 for i960 in `tools/i960-elf`: run `scripts/build_binutils.sh`, which needs [w64devkit](https://github.com/skeeto/w64devkit/releases) in `tools/w64devkit` | assembling the program |
+| [MAME](https://www.mamedev.org/release.html) in `tools/mame` | its disassembler `unidasm` |
+
+    sh scripts/generate_c.sh     # rebuild the ROM, compare it with the original, translate everything
+
+`scripts/rebuild_rom.py` is also a way to check changes to the assembly without CTOOLS: it must report that the ROM matches. `scripts/recomp_sound.py` is partly based on MAME, see `scripts/LICENSE.MAME`.
+
 ## Assets
 
 No assets for the game will be provided in this repository, however, you will be able to extract them all using the various scripts and binaries in this repo.
-- Using the `data_extract.py` script you can extract various assets:
+- Using the `scripts/data_extract.py` script you can extract various assets:
 	- Run with `--all` to extract all currently supported asset extractions (they will be listed below)
 	- Run with `--rom` to extract all interleaved ROM data from the `schamp` and `sfight` archives located in the `rom` folder.
 	- Run with `--cpres` to extract and process DSP coprocessor executables from `rom_code1.bin` into 80960 compliant `.S` preprocessor files. (This will become deprecated when the coprocessors become decompiled)

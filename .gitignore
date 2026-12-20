@@ -19,6 +19,12 @@ temp/
 # Proprietary Files
 cpres*.S
 
-# Work in progress
+# Generated from the ROM by the scripts/recomp_*.py
 src/c/*
 *.bak
+
+# Downloaded or built tools (see README)
+tools/
+
+# Python
+__pycache__/

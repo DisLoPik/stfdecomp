@@ -6,7 +6,7 @@ SRC_DIR := src
 CROSS := 960
 GCC := gcc
 INCLUDE_DIR := src/include
-TOOL_DIR := tools
+SCRIPT_DIR := scripts
 ROMTOOL    := rom
 LINKTOOL  := gld
 GCC_ARGS := -crt -nostdinc -nostdlib -verbose-asm -v -Fbout
@@ -25,7 +25,7 @@ all:
 	mkdir -p $(BUILD_DIR)/split
 
 	# Extract the data from the ROM
-	$(PYTHON) $(TOOL_DIR)/data_extract.py --all
+	$(PYTHON) $(SCRIPT_DIR)/data_extract.py --all
 
 
 	$(GCC)$(CROSS) -c $(GCC_ARGS) \
